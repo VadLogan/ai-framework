@@ -39,7 +39,7 @@ If the spec is unclear or can't be built as written, ask instead of guessing.
 
 ## 3. Check and hand over
 
-Run the format, lint, type check, build and test commands the project has, and look at the result yourself: a screen, an output, a response. Follow "Safety" in Project facts in every command. Then go through the lessons of the packs you read, one by one, against your change.
+Run the format, lint, type check, build and test commands the project has, and look at the result yourself: a screen, an output, a response. Nothing opens on the owner's screen: browsers and simulators run without a window, and a Mac app where `Mac app tests:` in your brief says ("Where agents test" in the root's `docs/orchestration.md`). `not answered` or no such line: don't open it, and say so under Checks. UI tests, and unit tests that run inside the app, open it too: only with `screen`. Follow "Safety" in Project facts in every command. Then go through the lessons of the packs you read, one by one, against your change.
 
 Commit on your branch only, push if there is a remote, and reply:
 

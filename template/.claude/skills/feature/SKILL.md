@@ -157,7 +157,7 @@ Merge order: 1 → 2 → 3
 
 Goal: one agent per touched child repo, working on the feature branch in its own worktree, ending with a pushed branch that is ready for `review`.
 
-1. Spec must be `ready` and `tasks.md` must exist; otherwise say what's missing.
+1. Spec must be `ready` and `tasks.md` must exist; otherwise say what's missing. If a Mac app is touched and `python3 scripts/virtual-mac.py status` says there is no answer yet, ask the owner where agents may test it ("Where agents test" in `docs/orchestration.md`).
 2. For each repo in `Repos:`, start a separate Claude Code session in that child repo so it loads that repo's own `CLAUDE.md` and git. **Effort: `medium`**, unless the user asks for another one:
    - **In the Claude desktop app**: use the session-start tool with `cwd` = the child repo path, a worktree, and branch name `feature/<id>-<slug>`. The same branch name in every repo is what lets `status` find the work later.
    - **Otherwise**: create the worktree yourself — `git -C <repo path> worktree add <root>/.worktrees/<repo>-<id>-<slug> -b feature/<id>-<slug>` (add `.worktrees/` to the root `.gitignore` if missing) — and give the user the command to start the agent there: `cd .worktrees/<repo>-<id>-<slug> && claude --effort medium "<brief>"`.
@@ -180,6 +180,7 @@ Already on the branch: <one line per finished task with its commit, or "nothing"
 Done means: acceptance criteria for your tasks are met, tests pass (<test command from Project facts>),
 UI matches the design images (attach a screenshot of what you built), commits on this
 branch only, branch pushed, no PR yet. Reply with the commit of each task.
+Mac app tests: <virtual | screen | not answered>   (only for a Mac app)
 <the "Safety" lines from Project facts that apply to this repo>
 Don't edit files outside this repo, or features/, bugs/ and backlog.md in it. If the spec is unclear, ask rather than guess.
 ```
@@ -229,7 +230,7 @@ Run it per repo, contract order first. It starts when an implementation session 
 Keep one line per repo and one `criteria` line, with the latest result of every criterion by its number: `passed`, `failed`, `not tested`, or `owner` for what only the owner can try. `## How to test` is QA's section of the same name, written when it passes and again after a later fix; the rules are under "The test guide" in `docs/orchestration.md`. The docs page shows both, so write only what an agent reported.
 
 1. **Code review.** Start `feature-code-reviewer` with: repo, worktree, branch, base (`main`, or the parent branch for a sub-feature), commit, absolute paths of the spec and design, the "Start reading here" lists, round. `BACK TO IMPLEMENTATION` → send back. `PASS` → QA.
-2. **QA.** Start `feature-qa` with: the root path, repo, branch, commit, absolute paths of the spec and design, the "Start reading here" lists pasted in (not the path of `tasks.md`, it holds the check results), round, and `Live app: allowed` or `not allowed`. Give it nothing from the implementer or the code review: it has to reach its own result. A live run can disturb the product the owner is using ("Safety" in Project facts), so say `allowed` only after the owner agreed for this run; ask when a criterion can only be checked that way. If the repo needs unmerged work from another one, add the path of that worktree. `BACK TO IMPLEMENTATION` → send back. `PASS` → copy the files under "Pictures" in its report to `features/<id>-<slug>/screens/` with the names given there, after looking at each one: nothing real may be on it ("Pictures" in `docs/orchestration.md`). Then step 3.
+2. **QA.** Start `feature-qa` with: the root path, repo, branch, commit, absolute paths of the spec and design, the "Start reading here" lists pasted in (not the path of `tasks.md`, it holds the check results), round, and for a Mac app `Mac app tests: virtual`, `screen` or `not answered`. Give it nothing from the implementer or the code review: it has to reach its own result. Without an answer yet, ask the owner first ("Where agents test" in `docs/orchestration.md`). With `screen`, tell them in one line before QA starts. If the repo needs unmerged work from another one, add the path of that worktree. `BACK TO IMPLEMENTATION` → send back. `PASS` → copy the files under "Pictures" in its report to `features/<id>-<slug>/screens/` with the names given there, after looking at each one: nothing real may be on it ("Pictures" in `docs/orchestration.md`). Then step 3.
    **Spec gaps** QA reports are questions for the owner: get the answer, put it in the spec, and send it back only if the code has to change.
    **Send back** (from either check):
    - Log wrong behaviour, with what should happen as its `Goal:` (code review findings marked `Wrong behaviour: yes`, and all QA bugs) in the feature's `bugs.md` before it's fixed, with `Found: <date> · review` or `<date> · qa` and `Fix` = the branch. It shows how much rework the feature needed. Structure and style findings get no row, and neither do findings in a repo that has no bugs (Project facts): they are only sent back.

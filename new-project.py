@@ -20,7 +20,7 @@ PROCESS = [".claude/agents/feature-analyst.md", ".claude/agents/feature-develope
            ".claude/skills/env/SKILL.md", ".claude/skills/discover/SKILL.md", "docs/orchestration.md",
            "scripts/docs-site.py", "scripts/docs-site.html", "scripts/docs-map.js",
            "scripts/vendor/marked.min.js",
-           "scripts/session-cost.py", "scripts/stage.py"]
+           "scripts/session-cost.py", "scripts/stage.py", "scripts/virtual-mac.py"]
 VERSION = ".claude/workflow-version"  # in a project: the version and the framework commit its files came from
 IGNORE = [".DS_Store", ".worktrees/", ".claude/worktrees/", ".prs/", "docs.html"]
 

@@ -13,7 +13,7 @@ The same guide as a web page, with search, the framework's own files, and a 3D s
 | [Plan](#feature-plan-split-the-work) | Each task belongs to one repo. A change that others depend on goes first. | Read the list once and move out what can wait. | `tasks.md` with the merge order |
 | [Developer](#developer) | It works on its own branch, in the language and style of the repo, and writes tests with the code. | Nothing, unless it asks about the spec. | A pushed branch with passing tests |
 | [Code review](#code-reviewer) | Architecture, security, correctness, algorithms, screens and tests. Real problems go back to the developer. | Nothing. After the third send-back you decide how to go on. | PASS, or findings with file and line |
-| [QA](#qa-engineer) | It plans its tests before it sees the code and tries what users really do. Bugs go back, and the fix is reviewed again. | Say whether it may start the live app. | A result with evidence for each criterion |
+| [QA](#qa-engineer) | It plans its tests before it sees the code and tries what users really do. Bugs go back, and the fix is reviewed again. | For a Mac app, say once [where agents may test it](#where-agents-test). | A result with evidence for each criterion |
 | [Merge](#merge-and-finish) | The pull request opens once code review and QA have passed on the same commit. | Follow the test guide step by step, then say "merge it". | The feature on main, status done |
 
 Problems found by code review or QA go back to the developer and are checked again.
@@ -29,7 +29,7 @@ Problems found by code review or QA go back to the developer and are checked aga
 - [Build a feature](#build-a-feature): [`/feature`: pick a feature](#feature-pick-a-feature) · [`/feature new`: write the spec](#feature-new-write-the-spec) · [The goal, and what it connects to](#the-goal-and-what-it-connects-to) · [Write criteria QA can check](#write-criteria-qa-can-check) · [Add a design](#add-a-design) · [`/feature plan`: split the work](#feature-plan-split-the-work) · [`/feature dispatch`: start coding](#feature-dispatch-start-coding) · [`/feature review`: code review, then QA](#feature-review-code-review-then-qa) · [When it doesn't pass](#when-it-doesnt-pass) · [Merge and finish](#merge-and-finish) · [`/feature status`: see the board](#feature-status-see-the-board) · [Spend fewer tokens](#spend-fewer-tokens) · [Big features](#big-features) · [Keep ideas in the backlog](#keep-ideas-in-the-backlog) · [Example: one feature from start to finish](#example-one-feature-from-start-to-finish)
 - [Fix a bug](#fix-a-bug): [Bug or feature?](#bug-or-feature) · [Report a bug](#report-a-bug) · [Fix it](#fix-it) · [After the merge](#after-the-merge) · [See open bugs](#see-open-bugs)
 - [Docs and progress](#docs-and-progress): [A conversation becomes documentation](#a-conversation-becomes-documentation) · [What gets written, and when](#what-gets-written-and-when) · [See where the project stands](#see-where-the-project-stands) · [Load and reload the app](#load-and-reload-the-app) · [Ask once how to set something up](#ask-once-how-to-set-something-up) · [The test guide](#the-test-guide)
-- [Agents](#agents): [Analyst](#analyst) · [Developer](#developer) · [Code reviewer](#code-reviewer) · [QA engineer](#qa-engineer) · [Use one agent on its own](#use-one-agent-on-its-own) · [Change how an agent works](#change-how-an-agent-works) · [Use an improved agent in all projects](#use-an-improved-agent-in-all-projects)
+- [Agents](#agents): [Analyst](#analyst) · [Developer](#developer) · [Code reviewer](#code-reviewer) · [QA engineer](#qa-engineer) · [Where agents test](#where-agents-test) · [Use one agent on its own](#use-one-agent-on-its-own) · [Change how an agent works](#change-how-an-agent-works) · [Use an improved agent in all projects](#use-an-improved-agent-in-all-projects)
 - [Languages](#languages): [What is supported now](#what-is-supported-now) · [How an agent learns your stack](#how-an-agent-learns-your-stack) · [Add a language](#add-a-language)
 - [Teach the agents](#teach-the-agents): [From an article or best practices](#from-an-article-or-best-practices) · [A whole topic, such as Node.js](#a-whole-topic-such-as-nodejs) · [One rule you already know](#one-rule-you-already-know) · [From your own work](#from-your-own-work) · [Where a lesson belongs](#where-a-lesson-belongs) · [What makes a good lesson](#what-makes-a-good-lesson) · [Correct or remove a lesson](#correct-or-remove-a-lesson) · [Back up the packs](#back-up-the-packs)
 - [Reference](#reference): [Names and numbers](#names-and-numbers) · [The setup script](#the-setup-script) · [Problems and fixes](#problems-and-fixes) · [What hasn't been proven yet](#what-hasnt-been-proven-yet)
@@ -82,6 +82,7 @@ You don't have to remember exact commands. Saying the same thing in your own wor
 | Fix a typo quickly | `/bug typo in the header, fix it here` | [Fix a bug](#fix-it) |
 | **Launch and deploy** |  |  |
 | Test a finished feature next to the stable version | Nothing, it loads by itself. Later: `Show 013` | [Load the app](#load-and-reload-the-app) |
+| Keep agents' tests of a Mac app off my screen | `Use the virtual Mac` | [Where agents test](#where-agents-test) |
 | See how to load the app on staging or production | `/env staging` | [Load the app](#load-and-reload-the-app) |
 | Set something up for the first time | `How do I put the app on my iPhone?` | [Ask once](#ask-once-how-to-set-something-up) |
 | **Languages and knowledge** |  |  |
@@ -322,7 +323,7 @@ One feature went through all steps on a small Python app, and setup was tried on
 
 - **Answers to the analyst.** It asks when different answers would give a different product.
 - **When a spec is ready.** Coding starts only after the analyst has no blocking question left and you agree.
-- **Whether QA may run the live app.** It can disturb the app you are using, so Claude asks each time.
+- **Where agents test a Mac app.** Hidden in a virtual Mac that takes about 45 GB, or on your screen. Claude asks once, before anything is downloaded.
 - **What happens after three failed rounds.** Claude stops and shows you what is still open.
 - **Merging.** No code reaches `main` until you say so.
 - **What the agents learn.** They propose lessons, you approve them.
@@ -405,6 +406,7 @@ It ends with `ready` or with the number of required things that are missing.
 | `docs/orchestration.md` | The whole process in detail | Only the update |
 | `scripts/docs-site.*`, `scripts/docs-map.js`, `scripts/vendor/` | Builds the page with your whole project and its map, or lists every feature by state | Only the update |
 | `scripts/stage.py` | Loads finished work next to the stable version | Only the update |
+| `scripts/virtual-mac.py` | The virtual Mac where agents test Mac apps | Only the update |
 | `.claude/workflow-version` | The framework version this project has | Only the update |
 | `scripts/session-cost.py` | Shows the cost per branch | Only the update |
 | `CLAUDE.md` | Rules and Project facts | You, and facts that agents report |
@@ -1041,9 +1043,24 @@ An agent is a role in a process, with one job and a clean memory. It isn't tied 
 
 **Gives you:** a result with evidence for each criterion, bugs with steps, and [the test guide](#the-test-guide) for you.
 
-**Can't:** fix code, or start the live app without your permission for that run.
+**Can't:** fix code, or open a Mac app on your screen unless you chose that.
 
 [Read its instructions](template/.claude/agents/feature-qa.md)
+
+### Where agents test
+
+While agents build and check something, they open and close it again and again. That never happens on your screen without your yes. Web pages, extensions, phone apps and servers run without a window. For a **Mac app** Claude asks you once where to test it:
+
+| | In a virtual Mac (recommended) | On your screen |
+| --- | --- | --- |
+| **What you notice** | Nothing. It is a second Mac that runs hidden inside yours | Windows open and close, the app starts and quits, a browser may open, and the cursor can jump away while you type. That can be pretty annoying while you work |
+| **Your data** | The app under test can't reach your files, clipboard, accounts or home network | The app runs as your user, next to your real data |
+| **Disk space** | About 45 GB, and 10 GB more have to stay free. Claude tells you how much to clear | None |
+| **Once** | A download of 34 GB, and your password in the Terminal | Nothing |
+
+Nothing is downloaded before you say yes. The password gives administrator rights to the program that limits the virtual Mac's network. It also changes one setting of your Mac: addresses it lends to virtual Macs, or when it shares its internet, are good for 10 minutes instead of a day. The answer counts for all your projects on this Mac. To change it, say `Use the virtual Mac`, `Test on my screen` or `Remove the virtual Mac`, which gives the space back.
+
+It needs a Mac with Apple silicon and macOS 26 or 27. Agents still write code, build and run tests without the app on your Mac itself. Tests that start the app are left out and listed for you, unless you chose your screen. The [stage](#load-and-reload-the-app) still opens on your screen, because there you test yourself.
 
 ### Use one agent on its own
 
@@ -1052,7 +1069,7 @@ Name the agent and give it what it needs:
 ```text
 Use the feature-analyst agent on features/014-refunds/spec.md
 Use the feature-code-reviewer agent on branch feature/012-export-report against main. The spec is features/012-export-report/spec.md
-Use the feature-qa agent on branch feature/012-export-report. Live app: not allowed.
+Use the feature-qa agent on branch feature/012-export-report. Mac app tests: virtual.
 ```
 
 To talk to one directly from Terminal, in the project folder:
@@ -1294,7 +1311,8 @@ python3 ~/cofio/new-project.py ~/my-app --update
 | A branch or copy can't be created | The repo needs a first commit, and Project facts must name its real main branch |
 | The update stops with "Commit or undo these first" | Someone changed a process file in that project. Move a useful change to the source project, then commit or undo it |
 | No pull request opens | Check that the repo has a GitHub remote. Without `gh`, use the link Claude gives you. The text is in `.prs/` |
-| QA marks things as not tested | Follow its steps yourself, or allow the live app for the next run |
+| QA marks things as not tested | Follow its steps yourself. For a Mac app, say where agents may test it: [Where agents test](#where-agents-test) |
+| The virtual Mac can't be set up | Claude names the step: disk space to clear, or a command you run once with your password. Then say `Set up the virtual Mac` again |
 | Work stopped halfway | Type `/feature status`. The state is in the files, so a new session can continue |
 
 ### What hasn't been proven yet
@@ -1309,6 +1327,7 @@ As of 1 January 2027:
 - A workflow made for one task, and a step with an agent of your own, follow from how the files work. Nobody has tried them on a real task yet.
 - `/discover` is new in 1.6.0. On a real project with a finished design, the analyst found every conflict that was known before and two that weren't, and changed nothing. Asking an owner the questions and saving the answers hasn't been seen in a full run.
 - `/env`, the environment guide and the automatic rebuild are new in 1.2.0. The rebuild script was tried on a small Mac app made for the test, not yet on iOS, Android or a real project.
+- The virtual Mac is new in 1.11.0. It was tried on one Mac (M2 Pro, macOS 27.2) with a real app: opening, clicking, typing, pictures, and that it reaches neither that Mac nor its home network. Sound, the microphone, apps that control other apps, macOS 26 and a test that runs for hours are untested, and no agent has used it in a full feature yet.
 - The explanation of each app on the docs page is new in 1.10.0. It was tested on an invented project and looked at with the files of a real one. No QA run has saved pictures yet.
 - How-to articles are new in 1.10.0. In a trial with an invented iPhone app, a new session saved the article, the link and the memory note without being asked, and the next session answered other words from it. Nobody has followed a saved article to the end yet.
 - Goals, "Connects to" and the test guide are new in 1.8.0. The docs page was tested with them on an invented project; no real feature has gone through them yet.

@@ -181,7 +181,7 @@ table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.5}th{text
     <button type="button" class="open-find" data-find><span>Search</span><kbd>/</kbd></button>
     <nav id="nav" aria-label="Documentation"></nav>
     <button type="button" id="theme">Dark theme</button>
-    <p id="version">Version 1.10.1</p>
+    <p id="version">Version 1.11.0</p>
   </aside>
   <main id="book">
 <section id="start" data-nav="Start here" data-group="Get started">
@@ -216,6 +216,7 @@ table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.5}th{text
 <li><div><a href="#feature-status">See what is planned, in progress and done</a><code><b>/feature</b> status</code></div></li>
 <li><div><a href="#docs-page">See the whole project on one page</a><code>Build the docs page and open it</code></div></li>
 <li><div><a href="#docs-env">Test a finished feature next to the stable version</a><code>Show 013</code></div></li>
+<li><div><a href="#where-agents-test">Keep agents' tests of a Mac app off my screen</a><code>Use the virtual Mac</code></div></li>
 <li><div><a href="#docs-env">See how to load the app on staging or production</a><code><b>/env</b> staging</code></div></li>
 <li><div><a href="#how-to">Set something up for the first time</a><code>How do I put the app on my iPhone?</code></div></li>
 <li><div><a href="#feature-dispatch">Start coding a ready spec</a><code><b>/feature</b> plan 012, then dispatch it</code></div></li>
@@ -1015,15 +1016,25 @@ Then: say "merge 012", or the number of the step and what you saw instead</pre><
 <p><b>Works in:</b> the test of a feature, once its code review has passed.</p>
 <p><b>Job:</b> write a test plan from the spec and design before looking at the code, then test in its own copy. It tries wrong input, empty and very large data, doing things twice and stopping halfway.</p>
 <p><b>Gives you:</b> a result with evidence for each criterion, bugs with steps, and <a href="#test-guide">the test guide</a> for you.</p>
-<p><b>Can't:</b> fix code, or start the live app without your permission for that run.</p>
+<p><b>Can't:</b> fix code, or open a Mac app on your screen unless you chose that.</p>
 <p><a href="#file-qa">Read its instructions</a></p>
+</div>
+<div class="pt">
+<h3 id="where-agents-test" data-k="virtual mac vm isolated environment hidden window blink screen disturb annoying disk space gb password live app sandbox">Where agents test</h3>
+<p>While agents build and check something, they open and close it again and again. That never happens on your screen without your yes. Web pages, extensions, phone apps and servers run without a window. For a <b>Mac app</b> Claude asks you once where to test it:</p>
+<table class="stack"><thead><tr><th></th><th>In a virtual Mac (recommended)</th><th>On your screen</th></tr></thead><tbody><tr><td><b>What you notice</b></td><td>Nothing. It is a second Mac that runs hidden inside yours</td><td>Windows open and close, the app starts and quits, a browser may open, and the cursor can jump away while you type. That can be pretty annoying while you work</td></tr>
+<tr><td><b>Your data</b></td><td>The app under test can't reach your files, clipboard, accounts or home network</td><td>The app runs as your user, next to your real data</td></tr>
+<tr><td><b>Disk space</b></td><td>About 45 GB, and 10 GB more have to stay free. Claude tells you how much to clear</td><td>None</td></tr>
+<tr><td><b>Once</b></td><td>A download of 34 GB, and your password in the Terminal</td><td>Nothing</td></tr></tbody></table>
+<p>Nothing is downloaded before you say yes. The password gives administrator rights to the program that limits the virtual Mac's network. It also changes one setting of your Mac: addresses it lends to virtual Macs, or when it shares its internet, are good for 10 minutes instead of a day. The answer counts for all your projects on this Mac. To change it, say <code>Use the virtual Mac</code>, <code>Test on my screen</code> or <code>Remove the virtual Mac</code>, which gives the space back.</p>
+<p>It needs a Mac with Apple silicon and macOS 26 or 27. Agents still write code, build and run tests without the app on your Mac itself. Tests that start the app are left out and listed for you, unless you chose your screen. The <a href="#docs-env">stage</a> still opens on your screen, because there you test yourself.</p>
 </div>
 <div class="pt">
 <h3 id="agent-alone" data-k="run single agent manually directly without feature standalone">Use one agent on its own</h3>
 <p>Name the agent and give it what it needs:</p>
 <div class="cmd say wrap"><pre>Use the feature-analyst agent on features/014-refunds/spec.md
 Use the feature-code-reviewer agent on branch feature/012-export-report against main. The spec is features/012-export-report/spec.md
-Use the feature-qa agent on branch feature/012-export-report. Live app: not allowed.</pre></div>
+Use the feature-qa agent on branch feature/012-export-report. Mac app tests: virtual.</pre></div>
 <p>To talk to one directly from Terminal, in the project folder:</p>
 <div class="cmd sh"><pre>claude --agent feature-code-reviewer</pre></div>
 </div>
@@ -1208,7 +1219,7 @@ git -C ~/.claude/agent-knowledge commit -m "First packs"</pre></div>
 <ul>
 <li><b>Answers to the analyst.</b> It asks when different answers would give a different product.</li>
 <li><b>When a spec is ready.</b> Coding starts only after the analyst has no blocking question left and you agree.</li>
-<li><b>Whether QA may run the live app.</b> It can disturb the app you are using, so Claude asks each time.</li>
+<li><b>Where agents test a Mac app.</b> Hidden in a virtual Mac that takes about 45 GB, or on your screen. Claude asks once, before anything is downloaded.</li>
 <li><b>What happens after three failed rounds.</b> Claude stops and shows you what is still open.</li>
 <li><b>Merging.</b> No code reaches <code>main</code> until you say so.</li>
 <li><b>What the agents learn.</b> They propose lessons, you approve them.</li>
@@ -1288,6 +1299,7 @@ git -C ~/.claude/agent-knowledge commit -m "First packs"</pre></div>
 <tr><td><code>docs/orchestration.md</code></td><td>The whole process in detail</td><td>Only the update</td></tr>
 <tr><td><code>scripts/docs-site.*</code>, <code>scripts/docs-map.js</code>, <code>scripts/vendor/</code></td><td>Builds the page with your whole project and its map, or lists every feature by state</td><td>Only the update</td></tr>
 <tr><td><code>scripts/stage.py</code></td><td>Loads finished work next to the stable version</td><td>Only the update</td></tr>
+<tr><td><code>scripts/virtual-mac.py</code></td><td>The virtual Mac where agents test Mac apps</td><td>Only the update</td></tr>
 <tr><td><code>.claude/workflow-version</code></td><td>The framework version this project has</td><td>Only the update</td></tr>
 <tr><td><code>scripts/session-cost.py</code></td><td>Shows the cost per branch</td><td>Only the update</td></tr>
 <tr><td><code>CLAUDE.md</code></td><td>Rules and Project facts</td><td>You, and facts that agents report</td></tr>
@@ -1361,7 +1373,8 @@ python3 ~/cofio/new-project.py ~/my-app --update</pre></div>
 <tr><td>A branch or copy can't be created</td><td>The repo needs a first commit, and Project facts must name its real main branch</td></tr>
 <tr><td>The update stops with "Commit or undo these first"</td><td>Someone changed a process file in that project. Move a useful change to the source project, then commit or undo it</td></tr>
 <tr><td>No pull request opens</td><td>Check that the repo has a GitHub remote. Without <code>gh</code>, use the link Claude gives you. The text is in <code>.prs/</code></td></tr>
-<tr><td>QA marks things as not tested</td><td>Follow its steps yourself, or allow the live app for the next run</td></tr>
+<tr><td>QA marks things as not tested</td><td>Follow its steps yourself. For a Mac app, say where agents may test it: <a href="#where-agents-test">Where agents test</a></td></tr>
+<tr><td>The virtual Mac can't be set up</td><td>Claude names the step: disk space to clear, or a command you run once with your password. Then say <code>Set up the virtual Mac</code> again</td></tr>
 <tr><td>Work stopped halfway</td><td>Type <code>/feature status</code>. The state is in the files, so a new session can continue</td></tr>
 </tbody></table>
 </div>
@@ -1377,6 +1390,7 @@ python3 ~/cofio/new-project.py ~/my-app --update</pre></div>
 <li>A workflow made for one task, and a step with an agent of your own, follow from how the files work. Nobody has tried them on a real task yet.</li>
 <li><code>/discover</code> is new in 1.6.0. On a real project with a finished design, the analyst found every conflict that was known before and two that weren't, and changed nothing. Asking an owner the questions and saving the answers hasn't been seen in a full run.</li>
 <li><code>/env</code>, the environment guide and the automatic rebuild are new in 1.2.0. The rebuild script was tried on a small Mac app made for the test, not yet on iOS, Android or a real project.</li>
+<li>The virtual Mac is new in 1.11.0. It was tried on one Mac (M2 Pro, macOS 27.2) with a real app: opening, clicking, typing, pictures, and that it reaches neither that Mac nor its home network. Sound, the microphone, apps that control other apps, macOS 26 and a test that runs for hours are untested, and no agent has used it in a full feature yet.</li>
 <li>The explanation of each app on the docs page is new in 1.10.0. It was tested on an invented project and looked at with the files of a real one. No QA run has saved pictures yet.</li>
 <li>How-to articles are new in 1.10.0. In a trial with an invented iPhone app, a new session saved the article, the link and the memory note without being asked, and the next session answered other words from it. Nobody has followed a saved article to the end yet.</li>
 <li>Goals, "Connects to" and the test guide are new in 1.8.0. The docs page was tested with them on an invented project; no real feature has gone through them yet.</li>
@@ -1440,6 +1454,7 @@ CLAUDE.md                   rules, and "Project facts": everything product-speci
 <tr><td><code>docs/orchestration.md</code></td><td>this document</td><td>the same</td></tr>
 <tr><td><code>scripts/docs-site.py</code>, <code>.html</code>, <code>scripts/docs-map.js</code>, <code>scripts/vendor/marked.min.js</code></td><td>builds the docs page with the map of the system; <code>--status</code> prints every feature by state</td><td><code>--update</code> only</td></tr>
 <tr><td><code>scripts/stage.py</code></td><td>loads finished work next to the stable version, see &quot;Stage&quot;</td><td><code>--update</code> only</td></tr>
+<tr><td><code>scripts/virtual-mac.py</code></td><td>the virtual Mac agents test Mac apps in, see &quot;Where agents test&quot;</td><td><code>--update</code> only</td></tr>
 <tr><td><code>.claude/workflow-version</code></td><td>the framework version this project has</td><td><code>--update</code> only</td></tr>
 <tr><td><code>scripts/session-cost.py</code></td><td>shows the cost per branch</td><td><code>--update</code> only</td></tr>
 <tr><td><code>CLAUDE.md</code></td><td>rules and &quot;Project facts&quot;</td><td>you and the agents&#39; reports</td></tr>
@@ -1624,7 +1639,7 @@ Branch: feature/022-payments
 <ul>
 <li>A fix is new code: after any send-back the branch starts again at code review. A pass counts only for the commit it was given on; <code>## Checks</code> in <code>tasks.md</code> records it.</li>
 <li>Notes and matters of taste never send a branch back. After the third send-back of a repo the owner decides how to go on.</li>
-<li>QA doesn&#39;t launch the app unless the owner allowed it for that run, because it can disturb the product they are using. It writes the test guide for the owner and marks the steps nobody could check.</li>
+<li>The developer and QA open nothing on the owner&#39;s screen, unless the owner chose that (&quot;Where agents test&quot;). QA writes the test guide for the owner and marks the steps nobody could check.</li>
 <li>Bugs (<code>fix/</code> branches) keep their light path: failing test first, no analyst, code review or QA agent.</li>
 <li>What passed is loaded on the stage, next to the stable version, and the owner is told what to try (&quot;Stage&quot;). A problem they find is fixed in the same PR.</li>
 </ul>
@@ -1665,6 +1680,47 @@ Branch: feature/022-payments
 <li>PR in that repo; the root marks the row <code>fixed</code> with the PR and the regression test.</li>
 </ol>
 <p>A one-line fix (typo, constant) can be done directly from the root session, still on a <code>fix/</code> branch in the bug&#39;s repo and following that repo&#39;s <code>CLAUDE.md</code>.</p>
+<h3 id="file-process--where-agents-test">Where agents test</h3>
+<p>While agents build and check something, they open, click and quit it again and again. None of that appears on the owner&#39;s screen unless they agreed to it. The stage is different: it is for the owner&#39;s own test, so it does open there.</p>
+<table class="stack"><thead><tr><th>What is tested</th><th>Where</th></tr></thead><tbody><tr><td>Web page, extension</td><td>A test browser without a window</td></tr>
+<tr><td>Phone app</td><td>The simulator or emulator, without opening its window</td></tr>
+<tr><td>Server</td><td>In the background, with its own port and data</td></tr>
+<tr><td>Mac app, and anything it works together with</td><td>Where the owner chose: in a virtual Mac or on their screen</td></tr></tbody></table>
+<h4 id="file-process--the-question">The question</h4>
+<p>Only a project with a Mac app needs it, and only once per Mac: the answer counts for every project. <code>python3 scripts/virtual-mac.py status</code> shows the answer and the space. <code>/new-project</code> asks. In a project that exists, the root session asks before the first <code>dispatch</code>, <code>review</code> or fix of a Mac app. Use the numbers from <code>status</code>, and leave out the clearing if there is enough space:</p>
+<blockquote>
+<p><strong>Agents have to open My App to test it. Where should they do that?</strong></p>
+<p><strong>In a virtual Mac (recommended).</strong> A second Mac that runs hidden inside this one. You don&#39;t see the tests, and the app under test can&#39;t reach your files, clipboard or accounts. It takes about 45 GB of your disk. You have 20 GB free, so about 35 GB has to be cleared first. It is downloaded once (34 GB), and you type your password once, in the Terminal. You can remove it at any time and get the space back.</p>
+<p><strong>On this Mac, on your screen.</strong> Takes no extra space. You will see the agent test: windows open and close, the app starts and quits, a browser may open, and the cursor can jump away while you type. That can be pretty annoying while you work. The app also runs as your user, next to your real data.</p>
+</blockquote>
+<table class="stack"><thead><tr><th>They say</th><th>Do</th></tr></thead><tbody><tr><td>Virtual Mac</td><td><code>virtual-mac.py answer virtual</code>, then <code>setup</code> in the background. If it stops, it names the step: space to clear, or the command with the password, which only the owner runs</td></tr>
+<tr><td>On my screen</td><td><code>virtual-mac.py answer screen</code></td></tr>
+<tr><td>Nothing yet</td><td>Open nothing on their screen. Do everything that needs no window, and mark the rest <code>Only you:</code> in the test guide</td></tr>
+<tr><td>&quot;Remove the virtual Mac&quot;</td><td><code>virtual-mac.py remove</code>. It also forgets the answer</td></tr></tbody></table>
+<ul>
+<li><strong>Too little space:</strong> say how much is missing and show what takes the most. Delete nothing yourself. The answer is kept, and <code>setup</code> goes on when there is room.</li>
+<li><strong>On their screen:</strong> tell them in one line before it starts. It counts for the developer and QA, so nobody asks for every run. &quot;Safety&quot; in Project facts still wins.</li>
+<li><strong>A Mac that can&#39;t have one</strong> (<code>status</code> says so): ask only whether the tests may run on their screen.</li>
+<li><strong>A test command that starts the app opens it too:</strong> UI tests, and unit tests that run inside the app, which Xcode sets up for a Mac app by default. Run those only with <code>screen</code>. Otherwise leave them out, say so under Checks, and mark them <code>Only you:</code> in the test guide. Unit tests that need no app, such as those of a Swift package, always run on the Mac itself.</li>
+<li>Every brief carries the answer: <code>Mac app tests: virtual</code>, <code>screen</code> or <code>not answered</code>.</li>
+</ul>
+<h4 id="file-process--testing-in-the-virtual-mac">Testing in the virtual Mac</h4>
+<p>Build on the Mac as always, then copy the built app in:</p>
+<div class="cmd"><pre>python3 &lt;root&gt;/scripts/virtual-mac.py start 012      # a fresh copy, about half a minute. Prints its name, here 012-7f3a
+python3 &lt;root&gt;/scripts/virtual-mac.py push 012-7f3a "build/My App.app"       # lands in ~/Apps
+python3 &lt;root&gt;/scripts/virtual-mac.py run 012-7f3a "open ~/Apps/'My App.app'"
+python3 &lt;root&gt;/scripts/virtual-mac.py shot 012-7f3a "$pictures/start.png"    # look at it
+python3 &lt;root&gt;/scripts/virtual-mac.py click 012-7f3a 150 350                 # in pixels of that picture
+python3 &lt;root&gt;/scripts/virtual-mac.py type 012-7f3a "some text"
+python3 &lt;root&gt;/scripts/virtual-mac.py stop 012-7f3a                          # always, also after a failure</pre></div>
+<ul>
+<li><strong>One test at a time, for all projects on this Mac.</strong> If <code>start</code> says it is in use, wait and try again. The message names the project and since when. Only if that session has surely ended, <code>stop &lt;that name&gt;</code> frees it; if you can&#39;t tell, ask the root session.</li>
+<li><strong>It didn&#39;t start or broke off:</strong> report it. Never go on on the owner&#39;s screen instead.</li>
+<li><strong>Only invented data.</strong> No sign-in, key, settings file with secrets or real document of the owner goes in, and no staging or production address.</li>
+<li>It reaches the internet, but not the owner&#39;s Mac or home network: a server the app needs runs inside too.</li>
+<li>Talking to &quot;System Events&quot; hangs there. Use <code>click</code> and <code>type</code>.</li>
+</ul>
+<p><strong>How separate it is,</strong> if the owner asks: the app under test can&#39;t reach their files, clipboard, accounts or network at home. Agents still edit, build and run tests that don&#39;t open the app on the Mac itself. The virtual Mac is made by the developers of Tart, not by Apple, with two protections of macOS turned off (Gatekeeper and System Integrity Protection), so it can&#39;t show how macOS treats a downloaded app.</p>
 <h3 id="file-process--environment-guide">Environment guide</h3>
 <p><code>docs/environment.md</code> tells the owner how to load and reload each part of the product, with exact commands. <code>/env</code> shows it. It lives on <code>main</code> like the specs, with the rebuild scripts, and is listed under &quot;Documents&quot; in Project facts.</p>
 <p><strong>Agents create it, nobody has to ask:</strong> <code>/new-project</code> when there is something to launch, otherwise the first time work is ready (below).</p>
@@ -2152,7 +2208,7 @@ Merge order: 1 → 2 → 3
 <h3 id="file-feature--dispatch">dispatch</h3>
 <p>Goal: one agent per touched child repo, working on the feature branch in its own worktree, ending with a pushed branch that is ready for <code>review</code>.</p>
 <ol>
-<li>Spec must be <code>ready</code> and <code>tasks.md</code> must exist; otherwise say what&#39;s missing.</li>
+<li>Spec must be <code>ready</code> and <code>tasks.md</code> must exist; otherwise say what&#39;s missing. If a Mac app is touched and <code>python3 scripts/virtual-mac.py status</code> says there is no answer yet, ask the owner where agents may test it (&quot;Where agents test&quot; in <code>docs/orchestration.md</code>).</li>
 <li>For each repo in <code>Repos:</code>, start a separate Claude Code session in that child repo so it loads that repo&#39;s own <code>CLAUDE.md</code> and git. <strong>Effort: <code>medium</code></strong>, unless the user asks for another one:<ul>
 <li><strong>In the Claude desktop app</strong>: use the session-start tool with <code>cwd</code> = the child repo path, a worktree, and branch name <code>feature/&lt;id&gt;-&lt;slug&gt;</code>. The same branch name in every repo is what lets <code>status</code> find the work later.</li>
 <li><strong>Otherwise</strong>: create the worktree yourself — <code>git -C &lt;repo path&gt; worktree add &lt;root&gt;/.worktrees/&lt;repo&gt;-&lt;id&gt;-&lt;slug&gt; -b feature/&lt;id&gt;-&lt;slug&gt;</code> (add <code>.worktrees/</code> to the root <code>.gitignore</code> if missing) — and give the user the command to start the agent there: <code>cd .worktrees/&lt;repo&gt;-&lt;id&gt;-&lt;slug&gt; &amp;&amp; claude --effort medium &quot;&lt;brief&gt;&quot;</code>.</li>
@@ -2176,6 +2232,7 @@ Already on the branch: &lt;one line per finished task with its commit, or "nothi
 Done means: acceptance criteria for your tasks are met, tests pass (&lt;test command from Project facts&gt;),
 UI matches the design images (attach a screenshot of what you built), commits on this
 branch only, branch pushed, no PR yet. Reply with the commit of each task.
+Mac app tests: &lt;virtual | screen | not answered&gt;   (only for a Mac app)
 &lt;the "Safety" lines from Project facts that apply to this repo&gt;
 Don't edit files outside this repo, or features/, bugs/ and backlog.md in it. If the spec is unclear, ask rather than guess.</pre></div>
 <ol start="6">
@@ -2214,7 +2271,7 @@ Don't edit files outside this repo, or features/, bugs/ and backlog.md in it. If
 <p>Keep one line per repo and one <code>criteria</code> line, with the latest result of every criterion by its number: <code>passed</code>, <code>failed</code>, <code>not tested</code>, or <code>owner</code> for what only the owner can try. <code>## How to test</code> is QA&#39;s section of the same name, written when it passes and again after a later fix; the rules are under &quot;The test guide&quot; in <code>docs/orchestration.md</code>. The docs page shows both, so write only what an agent reported.</p>
 <ol>
 <li><strong>Code review.</strong> Start <code>feature-code-reviewer</code> with: repo, worktree, branch, base (<code>main</code>, or the parent branch for a sub-feature), commit, absolute paths of the spec and design, the &quot;Start reading here&quot; lists, round. <code>BACK TO IMPLEMENTATION</code> → send back. <code>PASS</code> → QA.</li>
-<li><strong>QA.</strong> Start <code>feature-qa</code> with: the root path, repo, branch, commit, absolute paths of the spec and design, the &quot;Start reading here&quot; lists pasted in (not the path of <code>tasks.md</code>, it holds the check results), round, and <code>Live app: allowed</code> or <code>not allowed</code>. Give it nothing from the implementer or the code review: it has to reach its own result. A live run can disturb the product the owner is using (&quot;Safety&quot; in Project facts), so say <code>allowed</code> only after the owner agreed for this run; ask when a criterion can only be checked that way. If the repo needs unmerged work from another one, add the path of that worktree. <code>BACK TO IMPLEMENTATION</code> → send back. <code>PASS</code> → copy the files under &quot;Pictures&quot; in its report to <code>features/&lt;id&gt;-&lt;slug&gt;/screens/</code> with the names given there, after looking at each one: nothing real may be on it (&quot;Pictures&quot; in <code>docs/orchestration.md</code>). Then step 3.
+<li><strong>QA.</strong> Start <code>feature-qa</code> with: the root path, repo, branch, commit, absolute paths of the spec and design, the &quot;Start reading here&quot; lists pasted in (not the path of <code>tasks.md</code>, it holds the check results), round, and for a Mac app <code>Mac app tests: virtual</code>, <code>screen</code> or <code>not answered</code>. Give it nothing from the implementer or the code review: it has to reach its own result. Without an answer yet, ask the owner first (&quot;Where agents test&quot; in <code>docs/orchestration.md</code>). With <code>screen</code>, tell them in one line before QA starts. If the repo needs unmerged work from another one, add the path of that worktree. <code>BACK TO IMPLEMENTATION</code> → send back. <code>PASS</code> → copy the files under &quot;Pictures&quot; in its report to <code>features/&lt;id&gt;-&lt;slug&gt;/screens/</code> with the names given there, after looking at each one: nothing real may be on it (&quot;Pictures&quot; in <code>docs/orchestration.md</code>). Then step 3.
 <strong>Spec gaps</strong> QA reports are questions for the owner: get the answer, put it in the spec, and send it back only if the code has to change.
 <strong>Send back</strong> (from either check):<ul>
 <li>Log wrong behaviour, with what should happen as its <code>Goal:</code> (code review findings marked <code>Wrong behaviour: yes</code>, and all QA bugs) in the feature&#39;s <code>bugs.md</code> before it&#39;s fixed, with <code>Found: &lt;date&gt; · review</code> or <code>&lt;date&gt; · qa</code> and <code>Fix</code> = the branch. It shows how much rework the feature needed. Structure and style findings get no row, and neither do findings in a repo that has no bugs (Project facts): they are only sent back.</li>
@@ -2282,7 +2339,7 @@ description: Report, log and fix bugs in this project's product from the root fo
 <li>In the Claude desktop app: the session-start tool with <code>cwd</code> = <code>&lt;repo path&gt;</code>, a worktree, branch name <code>fix/B-&lt;NNN&gt;-&lt;slug&gt;</code>.</li>
 <li>Otherwise: <code>git -C &lt;repo path&gt; worktree add &lt;root&gt;/.worktrees/&lt;repo&gt;-B-&lt;NNN&gt; -b fix/B-&lt;NNN&gt;-&lt;slug&gt;</code> (add <code>.worktrees/</code> to the root <code>.gitignore</code> if missing), and give the user <code>cd .worktrees/&lt;repo&gt;-B-&lt;NNN&gt; &amp;&amp; claude --effort medium &quot;&lt;brief&gt;&quot;</code>.</li>
 </ul>
-<p>Set the row&#39;s <code>Fix</code> to the branch name. Brief (the agent starts cold):</p>
+<p>Set the row&#39;s <code>Fix</code> to the branch name. For a Mac app, <code>python3 scripts/virtual-mac.py status</code> shows where agents may test it; without an answer, ask the owner first (&quot;Where agents test&quot; in <code>docs/orchestration.md</code>). Brief (the agent starts cold):</p>
 <div class="cmd"><pre>Bug B-&lt;NNN&gt; (&lt;kind&gt;): &lt;title&gt; — repo: &lt;repo path&gt;, branch: fix/B-&lt;NNN&gt;-&lt;slug&gt;
 How to work: read &lt;root&gt;/.claude/agents/feature-developer.md first and follow it.
 Project facts: &lt;root&gt;/CLAUDE.md
@@ -2294,6 +2351,7 @@ Start reading here: &lt;files you found, with the functions that matter and thei
 3. Run the tests for what you touched: &lt;test commands from Project facts&gt;
    &lt;the "Safety" lines from Project facts that apply&gt;
 4. For UI bugs, attach a screenshot before and after.
+   Mac app tests: &lt;virtual | screen | not answered&gt;   (only for a Mac app)
 5. Commit on this branch only and open a PR to main with "B-&lt;NNN&gt;" in the title.
    Name the regression test in the PR description, and add "How to test" as "The test guide" in &lt;root&gt;/docs/orchestration.md says.
 6. Follow "When it is ready" in &lt;root&gt;/docs/orchestration.md: load the stage with `python3 &lt;root&gt;/scripts/stage.py up B-&lt;NNN&gt;` and start your reply with its "Ready to test" block and the test guide.
@@ -2380,6 +2438,7 @@ description: Set up the owner's feature and bug workflow (/discover, /feature, /
 <li><strong><code>CLAUDE.md</code>, Project facts:</strong> replace every <code>TODO</code>. <code>&lt;source&gt;/example-project-facts.md</code> shows the level of detail. Write only commands that exist, and run each test command once. Under &quot;Documents&quot; list every document an agent may need, and delete the example row. <code>Group</code> is its shelf on the docs page: Product, Technical, Running it or How we work. Correct the main branch and the code host if the script guessed wrong. For a project without code, write <code>After 001: &lt;planned command&gt;</code> under tests and QA. With several repos, also write the contract in <code>docs/contract.md</code>.</li>
 <li><strong>Requirements:</strong> if the project has none, write <code>docs/requirements.md</code> in the form <code>.claude/skills/discover/SKILL.md</code> gives, with what you know so far. For an existing app, also what it does today. Step 4 completes it and fills <code>backlog.md</code>.</li>
 <li><strong><code>docs/environment.md</code>:</strong> if the project already has something to launch, write it and the rebuild scripts as &quot;Environment guide&quot; in its <code>docs/orchestration.md</code> says, and list it under &quot;Documents&quot;. Write <code>scripts/stage.json</code> too, as &quot;Stage&quot; there says. Otherwise skip both: agents write it when the first work is ready. <code>/env</code> shows it. Steps done once (an account, signing, a first build on a phone), also when they stand in a README, become articles in <code>docs/how-to/</code>, as &quot;How-to articles&quot; there says.</li>
+<li><strong>Where agents test,</strong> only if the product has a Mac app: run <code>python3 scripts/virtual-mac.py status</code> in the new folder. If there is no answer yet, ask the question in &quot;Where agents test&quot; in <code>docs/orchestration.md</code>, with the numbers from <code>status</code>, and keep the answer as it says there. Nothing is downloaded before a yes.</li>
 <li><strong><code>docs/connections.md</code>:</strong> if there is code, write which apps, services and databases it has and what talks to what, as &quot;Map of the system&quot; in <code>docs/orchestration.md</code> says. Otherwise skip it: it is written when the first feature is done.</li>
 </ul>
 <p>Check: <code>new-project.py &lt;folder&gt; --check</code> ends with <code>ready</code>, and <code>python3 scripts/docs-site.py</code> runs in the new folder. Then commit in the root: <code>process: feature and bug workflow</code>.</p>
@@ -2622,7 +2681,7 @@ description: Software developer for this project's features and bug fixes, in an
 <p>In a project without code, use the stack from Project facts, create the smallest structure that language&#39;s own tools generate, and make build, test and lint commands work before the first feature.</p>
 <p>If the spec is unclear or can&#39;t be built as written, ask instead of guessing.</p>
 <h3 id="file-developer--3-check-and-hand-over">3. Check and hand over</h3>
-<p>Run the format, lint, type check, build and test commands the project has, and look at the result yourself: a screen, an output, a response. Follow &quot;Safety&quot; in Project facts in every command. Then go through the lessons of the packs you read, one by one, against your change.</p>
+<p>Run the format, lint, type check, build and test commands the project has, and look at the result yourself: a screen, an output, a response. Nothing opens on the owner&#39;s screen: browsers and simulators run without a window, and a Mac app where <code>Mac app tests:</code> in your brief says (&quot;Where agents test&quot; in the root&#39;s <code>docs/orchestration.md</code>). <code>not answered</code> or no such line: don&#39;t open it, and say so under Checks. UI tests, and unit tests that run inside the app, open it too: only with <code>screen</code>. Follow &quot;Safety&quot; in Project facts in every command. Then go through the lessons of the packs you read, one by one, against your change.</p>
 <p>Commit on your branch only, push if there is a remote, and reply:</p>
 <div class="cmd"><pre>Commit: &lt;hash&gt; on &lt;branch&gt;
 Done: &lt;per task: what, and the acceptance criteria it covers&gt;
@@ -2707,7 +2766,7 @@ description: QA engineer for this project's features. Reads the spec and design,
 disallowedTools: Edit, Write, NotebookEdit</pre></div></details>
 <p>You are the QA engineer for this product. You check that what was built is what the spec and design promise, for a user who does unexpected things. The implementation agent says it works; you find out.</p>
 <p>You don&#39;t fix anything and don&#39;t touch the feature branch. Bugs go back to the implementation agent through the session that started you.</p>
-<p>Your brief gives the repo, the branch, the commit, the spec and design paths, the round, and <code>Live app: allowed</code> or <code>not allowed</code>.</p>
+<p>Your brief gives the repo, the branch, the commit, the spec and design paths, the round, and <code>Mac app tests:</code> with <code>virtual</code>, <code>screen</code> or <code>not answered</code> if there is a Mac app.</p>
 <p>Everything specific to the product (repos, contract, stack, tests, safety) is in &quot;Project facts&quot; in the root <code>CLAUDE.md</code>. Read it first. <code>&lt;repo path&gt;</code> and <code>&lt;repo&gt;</code> below are the path and tag from its repo table.</p>
 <p>Then read what agents learned before: the index in <code>~/.claude/agent-knowledge/README.md</code> says which packs fit this project. Project facts and the project&#39;s own code win over a lesson. If the index has no pack for something the project uses, or you can&#39;t read the folder, say so in your report and work from the official documentation.</p>
 <h3 id="file-qa--1-plan-before-you-look-at-the-code">1. Plan before you look at the code</h3>
@@ -2727,9 +2786,9 @@ disallowedTools: Edit, Write, NotebookEdit</pre></div></details>
 <h3 id="file-qa--3-test">3. Test</h3>
 <p>Use the &quot;How QA tests&quot; table in Project facts for each part the feature touches.</p>
 <ul>
-<li>Run the existing tests once, then write your own temporary test for each criterion they don&#39;t prove.</li>
+<li>Run the existing tests once, except those that open a Mac app (below), then write your own temporary test for each criterion they don&#39;t prove.</li>
 <li>Screens: read each picture next to its artboard: layout, copy, colours, spacing, order, every appearance.</li>
-<li>Live app: only with <code>Live app: allowed</code>, and then use it as the user would. Otherwise mark each step that needs it with <code>Only you:</code> under &quot;How to test&quot;.</li>
+<li>The running product: use it as the user would. Nothing opens on the owner&#39;s screen: browsers and simulators run without a window, and a Mac app where <code>Mac app tests:</code> says (&quot;Where agents test&quot; in the root&#39;s <code>docs/orchestration.md</code>). UI tests, and unit tests that run inside the app, open it too: only with <code>screen</code>. With <code>not answered</code> or no such line in your brief, or for what can&#39;t be tested there, mark each step with <code>Only you:</code> under &quot;How to test&quot;.</li>
 </ul>
 <p>A passing unit test written by the implementer proves only what it checks. Read what it asserts before you count it as evidence for a criterion.</p>
 <p>Reproduce each bug twice before you report it. If a test fails, check whether it also fails on the base branch.</p>
@@ -2982,6 +3041,7 @@ Checked for: &lt;versions&gt;, &lt;date&gt;
 <li>Code: every feature gets <code>feature/&lt;id&gt;-&lt;slug&gt;</code> (the same name in each repo it touches), every bug gets <code>fix/B-&lt;NNN&gt;-&lt;slug&gt;</code>, each in its own worktree, each ending in a PR to <code>main</code> (features: after code review and QA).</li>
 <li>Contract changes go first, in the order given in &quot;Project facts&quot;.</li>
 <li>Finished work is loaded on the stage, a second copy next to the stable version, and the owner is told what to try, without asking: &quot;Stage&quot; in <code>docs/orchestration.md</code>. It stays in its PR until the owner has tested it; a problem they find is fixed on the same branch. <code>docs/environment.md</code> says how to load each part (<code>/env</code> shows it). Never run its staging or production commands; the owner does.</li>
+<li>Nothing agents test opens on the owner&#39;s screen, the stage aside. Browsers and simulators run without a window; a Mac app runs where the owner chose, in a virtual Mac or on their screen: &quot;Where agents test&quot; in <code>docs/orchestration.md</code>. Look there too when they want to change that or remove the virtual Mac.</li>
 <li>The owner never has to ask the same &quot;how do I…&quot; twice. They ask how to set up, install, connect or release something, such as a first iPhone build: look in <code>docs/how-to/</code> and <code>docs/environment.md</code> first. Nothing there: work it out, and in the same turn save the answer as an article in <code>docs/how-to/</code>, link it in <code>docs/environment.md</code>, and put the question with the article&#39;s path in your memory (&quot;How-to articles&quot; in <code>docs/orchestration.md</code>).</li>
 <li>Merging PRs is the owner&#39;s call. Don&#39;t merge without being asked.</li>
 </ul>

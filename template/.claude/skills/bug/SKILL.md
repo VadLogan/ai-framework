@@ -58,7 +58,7 @@ Branch: `fix/B-<NNN>-<slug>` in `<repo path>`, in its own worktree, so the main 
 - In the Claude desktop app: the session-start tool with `cwd` = `<repo path>`, a worktree, branch name `fix/B-<NNN>-<slug>`.
 - Otherwise: `git -C <repo path> worktree add <root>/.worktrees/<repo>-B-<NNN> -b fix/B-<NNN>-<slug>` (add `.worktrees/` to the root `.gitignore` if missing), and give the user `cd .worktrees/<repo>-B-<NNN> && claude --effort medium "<brief>"`.
 
-Set the row's `Fix` to the branch name. Brief (the agent starts cold):
+Set the row's `Fix` to the branch name. For a Mac app, `python3 scripts/virtual-mac.py status` shows where agents may test it; without an answer, ask the owner first ("Where agents test" in `docs/orchestration.md`). Brief (the agent starts cold):
 
 ```
 Bug B-<NNN> (<kind>): <title> — repo: <repo path>, branch: fix/B-<NNN>-<slug>
@@ -72,6 +72,7 @@ Start reading here: <files you found, with the functions that matter and their t
 3. Run the tests for what you touched: <test commands from Project facts>
    <the "Safety" lines from Project facts that apply>
 4. For UI bugs, attach a screenshot before and after.
+   Mac app tests: <virtual | screen | not answered>   (only for a Mac app)
 5. Commit on this branch only and open a PR to main with "B-<NNN>" in the title.
    Name the regression test in the PR description, and add "How to test" as "The test guide" in <root>/docs/orchestration.md says.
 6. Follow "When it is ready" in <root>/docs/orchestration.md: load the stage with `python3 <root>/scripts/stage.py up B-<NNN>` and start your reply with its "Ready to test" block and the test guide.

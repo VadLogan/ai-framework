@@ -67,6 +67,7 @@ A new project starts with the first three; `/new-project` creates the folders an
 | `docs/orchestration.md` | this document | the same |
 | `scripts/docs-site.py`, `.html`, `scripts/docs-map.js`, `scripts/vendor/marked.min.js` | builds the docs page with the map of the system; `--status` prints every feature by state | `--update` only |
 | `scripts/stage.py` | loads finished work next to the stable version, see "Stage" | `--update` only |
+| `scripts/virtual-mac.py` | the virtual Mac agents test Mac apps in, see "Where agents test" | `--update` only |
 | `.claude/workflow-version` | the framework version this project has | `--update` only |
 | `scripts/session-cost.py` | shows the cost per branch | `--update` only |
 | `CLAUDE.md` | rules and "Project facts" | you and the agents' reports |
@@ -309,7 +310,7 @@ new ──► analyst ⇄ owner ──► ready ──► plan ──► dispatc
 
 - A fix is new code: after any send-back the branch starts again at code review. A pass counts only for the commit it was given on; `## Checks` in `tasks.md` records it.
 - Notes and matters of taste never send a branch back. After the third send-back of a repo the owner decides how to go on.
-- QA doesn't launch the app unless the owner allowed it for that run, because it can disturb the product they are using. It writes the test guide for the owner and marks the steps nobody could check.
+- The developer and QA open nothing on the owner's screen, unless the owner chose that ("Where agents test"). QA writes the test guide for the owner and marks the steps nobody could check.
 - Bugs (`fix/` branches) keep their light path: failing test first, no analyst, code review or QA agent.
 - What passed is loaded on the stage, next to the stable version, and the owner is told what to try ("Stage"). A problem they find is fixed in the same PR.
 
@@ -505,6 +506,62 @@ Not tried yet
 2. **Claude's memory** for this project, if the session has one: the question in the owner's words, the path of the article, and the date when it worked. Not the steps, they would go out of date there.
 
 It stays in the root on `main`, never only in the chat or in a README on a feature's branch. An agent in another repo reports such steps, and the root session writes the article. The docs page shows all of them under "How to".
+
+## Where agents test
+
+While agents build and check something, they open, click and quit it again and again. None of that appears on the owner's screen unless they agreed to it. The stage is different: it is for the owner's own test, so it does open there.
+
+| What is tested | Where |
+| --- | --- |
+| Web page, extension | A test browser without a window |
+| Phone app | The simulator or emulator, without opening its window |
+| Server | In the background, with its own port and data |
+| Mac app, and anything it works together with | Where the owner chose: in a virtual Mac or on their screen |
+
+### The question
+
+Only a project with a Mac app needs it, and only once per Mac: the answer counts for every project. `python3 scripts/virtual-mac.py status` shows the answer and the space. `/new-project` asks. In a project that exists, the root session asks before the first `dispatch`, `review` or fix of a Mac app. Use the numbers from `status`, and leave out the clearing if there is enough space:
+
+> **Agents have to open My App to test it. Where should they do that?**
+>
+> **In a virtual Mac (recommended).** A second Mac that runs hidden inside this one. You don't see the tests, and the app under test can't reach your files, clipboard or accounts. It takes about 45 GB of your disk. You have 20 GB free, so about 35 GB has to be cleared first. It is downloaded once (34 GB), and you type your password once, in the Terminal. You can remove it at any time and get the space back.
+>
+> **On this Mac, on your screen.** Takes no extra space. You will see the agent test: windows open and close, the app starts and quits, a browser may open, and the cursor can jump away while you type. That can be pretty annoying while you work. The app also runs as your user, next to your real data.
+
+| They say | Do |
+| --- | --- |
+| Virtual Mac | `virtual-mac.py answer virtual`, then `setup` in the background. If it stops, it names the step: space to clear, or the command with the password, which only the owner runs |
+| On my screen | `virtual-mac.py answer screen` |
+| Nothing yet | Open nothing on their screen. Do everything that needs no window, and mark the rest `Only you:` in the test guide |
+| "Remove the virtual Mac" | `virtual-mac.py remove`. It also forgets the answer |
+
+- **Too little space:** say how much is missing and show what takes the most. Delete nothing yourself. The answer is kept, and `setup` goes on when there is room.
+- **On their screen:** tell them in one line before it starts. It counts for the developer and QA, so nobody asks for every run. "Safety" in Project facts still wins.
+- **A Mac that can't have one** (`status` says so): ask only whether the tests may run on their screen.
+- **A test command that starts the app opens it too:** UI tests, and unit tests that run inside the app, which Xcode sets up for a Mac app by default. Run those only with `screen`. Otherwise leave them out, say so under Checks, and mark them `Only you:` in the test guide. Unit tests that need no app, such as those of a Swift package, always run on the Mac itself.
+- Every brief carries the answer: `Mac app tests: virtual`, `screen` or `not answered`.
+
+### Testing in the virtual Mac
+
+Build on the Mac as always, then copy the built app in:
+
+```bash
+python3 <root>/scripts/virtual-mac.py start 012      # a fresh copy, about half a minute. Prints its name, here 012-7f3a
+python3 <root>/scripts/virtual-mac.py push 012-7f3a "build/My App.app"       # lands in ~/Apps
+python3 <root>/scripts/virtual-mac.py run 012-7f3a "open ~/Apps/'My App.app'"
+python3 <root>/scripts/virtual-mac.py shot 012-7f3a "$pictures/start.png"    # look at it
+python3 <root>/scripts/virtual-mac.py click 012-7f3a 150 350                 # in pixels of that picture
+python3 <root>/scripts/virtual-mac.py type 012-7f3a "some text"
+python3 <root>/scripts/virtual-mac.py stop 012-7f3a                          # always, also after a failure
+```
+
+- **One test at a time, for all projects on this Mac.** If `start` says it is in use, wait and try again. The message names the project and since when. Only if that session has surely ended, `stop <that name>` frees it; if you can't tell, ask the root session.
+- **It didn't start or broke off:** report it. Never go on on the owner's screen instead.
+- **Only invented data.** No sign-in, key, settings file with secrets or real document of the owner goes in, and no staging or production address.
+- It reaches the internet, but not the owner's Mac or home network: a server the app needs runs inside too.
+- Talking to "System Events" hangs there. Use `click` and `type`.
+
+**How separate it is,** if the owner asks: the app under test can't reach their files, clipboard, accounts or network at home. Agents still edit, build and run tests that don't open the app on the Mac itself. The virtual Mac is made by the developers of Tart, not by Apple, with two protections of macOS turned off (Gatekeeper and System Integrity Protection), so it can't show how macOS treats a downloaded app.
 
 ## Stage
 

@@ -12,6 +12,8 @@ template = HOME / "template"
 commands = {str(p.relative_to(template)) for pattern in ("agents/*.md", "skills/*/SKILL.md") for p in (template / ".claude").glob(pattern)}
 assert {".claude/skills/feature/SKILL.md", ".claude/skills/discover/SKILL.md"} <= commands, commands
 assert commands <= set(np.PROCESS), f"setup and update don't copy: {commands - set(np.PROCESS)}"
+scripts = {str(p.relative_to(template)) for p in (template / "scripts").glob("*.py")}
+assert scripts <= set(np.PROCESS), f"setup and update don't copy: {scripts - set(np.PROCESS)}"
 assert all((template / p).is_file() for p in np.PROCESS), [p for p in np.PROCESS if not (template / p).is_file()]
 
 index = (HOME / "knowledge/README.md").read_text(encoding="utf-8")
